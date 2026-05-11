@@ -1,0 +1,231 @@
+{
+  "baseliner_version": "0.9.0",
+  "presets": {
+    "hip": {
+      "default": {
+        "description": "Default preset",
+        "options": {
+          "Backend": {
+            "max_clock_value": {
+              "description": "-1 means locking to the base clock, else is locking to a specific frequency",
+              "value": "-1"
+            },
+            "min_clock_value": {
+              "description": "-1 means locking to the base clock, else is locking to a specific frequency",
+              "value": "-1"
+            },
+            "lock_clock": {
+              "description": "If the clocks should be locked",
+              "value": "0"
+            },
+            "device": {
+              "description": "The device number to run on",
+              "value": "1"
+            }
+          }
+        }
+      }
+    },
+    "Gemmdex": {
+      "default": {
+        "description": "Default preset",
+        "options": {
+          "GemmArgs": {
+            "beta": {
+              "description": "Scaling factor for C",
+              "value": "0.000000"
+            },
+            "alpha": {
+              "description": "Scaling factor for A*B",
+              "value": "1.000000"
+            }
+          },
+          "GemmDims": {
+            "alignment_block": {
+              "description": "To a multiple of what the dimensions should snap to?",
+              "value": "64"
+            },
+            "n": {
+              "description": "Cols of B and C",
+              "value": "256"
+            },
+            "k": {
+              "description": "Cols of A / rows of B",
+              "value": "256"
+            },
+            "m": {
+              "description": "Rows of A and C",
+              "value": "256"
+            }
+          },
+          "GemmEx": {
+            "gemm_flags": {
+              "description": "Gemm Flags",
+              "value": "0"
+            },
+            "solution_index": {
+              "description": "What solution to choose?",
+              "value": "0"
+            },
+            "algo": {
+              "description": "What algo should the GemmEx Use ?",
+              "value": "rocblas_gemm_algo_standard"
+            }
+          },
+          "Gemm": {
+            "transB": {
+              "description": "The Operation to apply on B",
+              "value": "rocblas_operation_none"
+            },
+            "transA": {
+              "description": "The Operation to apply on A",
+              "value": "rocblas_operation_none"
+            }
+          },
+          "Workload": {
+            "validation_type": {
+              "description": "How the workload should be validated",
+              "value": "Reference"
+            },
+            "validation_path": {
+              "description": "if the validation is file based, the path where the comparison files is located",
+              "value": ""
+            },
+            "seed": {
+              "description": "The seed used for the generation of input data",
+              "value": "333"
+            },
+            "work_size": {
+              "description": "The work size to apply, 1 = 32MFlop & 1 = 1MB",
+              "value": "10"
+            }
+          }
+        }
+      }
+    },
+    "Benchmark": {
+      "default": {
+        "description": "Default preset",
+        "options": {
+          "Benchmark": {
+            "validate_workload": {
+              "description": "If you want the workload results to be validated",
+              "value": "0"
+            },
+            "max_gpu_temp": {
+              "description": "If warm_cool, the minimum accepted temperature before cooling down the GPU",
+              "value": "60.000000"
+            },
+            "warm_cool_timeout": {
+              "description": "How long the benchmark warms or cool before throwing",
+              "value": "30"
+            },
+            "minimal_batch_duration": {
+              "description": "If dynamic batch size is set tu true, how long a batch should minimaly be",
+              "value": "10.000000"
+            },
+            "min_gpu_temp": {
+              "description": "If warm_cool, the minimum accepted temperature before warming up the GPU",
+              "value": "45.000000"
+            },
+            "batch_size": {
+              "description": "The size of the batch",
+              "value": "25"
+            },
+            "warmup": {
+              "description": "Having a warmup run",
+              "value": "1"
+            },
+            "flush": {
+              "description": "Enables the flushing of the L2 cache",
+              "value": "0"
+            },
+            "block_queue_size": {
+              "description": "The max size of the blocking queue",
+              "value": "64"
+            },
+            "dynamic_batch": {
+              "description": "If the batch size is dynamic",
+              "value": "1"
+            },
+            "warm_cool": {
+              "description": "Does the Benchmark actively warm or cool the GPU",
+              "value": "1"
+            },
+            "block_duration": {
+              "description": "Duration of the blocking kernel (in ms)",
+              "value": "1000.000000"
+            },
+            "block": {
+              "description": "Using a blocking kernel",
+              "value": "1"
+            }
+          }
+        }
+      }
+    },
+    "StoppingCriterion": {
+      "default": {
+        "description": "Default preset",
+        "options": {
+          "StoppingCriterion": {
+            "max_nb_repetition": {
+              "description": "Maximum number of repetitions",
+              "value": "500"
+            }
+          }
+        }
+      }
+    }
+  },
+  "stats_presets": {
+    "default": {
+      "description": "Default preset",
+      "stat_names": ["Median", "Mean", "CoefficientOfVariation"],
+      "stat_options": {}
+    }
+  },
+  "recipes": {
+    "default": {
+      "description": "Default Recipe",
+      "benchmark": {
+        "impl": "Benchmark",
+        "preset": "default"
+      },
+      "stopping": {
+        "impl": "StoppingCriterion",
+        "preset": "default"
+      },
+      "stats": {
+        "preset": "default"
+      }
+    }
+  },
+  "campaigns": [
+    {
+      "name": "default",
+      "recipe": "default",
+      "workloads": [
+        {
+          "impl": "Gemmdex",
+          "preset": "default"
+        },
+        {
+          "impl": "Gemmstridedci64",
+          "preset": "default"
+        }
+      ],
+      "backends": [
+        {
+          "impl": "hip",
+          "preset": "default"
+        },
+        {
+          "impl": "cuda",
+          "preset": "default"
+        }
+      ],
+      "on_incompatible": "Skip"
+    }
+  ]
+}

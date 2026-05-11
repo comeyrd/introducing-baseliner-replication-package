@@ -1,0 +1,6 @@
+pydantic
+scipy
+pandas
+numpy
+seaborn
+matplotlib
