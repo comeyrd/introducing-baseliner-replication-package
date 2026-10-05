@@ -1,0 +1,6 @@
+{
+  "baseliner": "./build/baseliner-blas",
+  "minimal": "./build/minimal-blas",
+  "nvbench": "./build/nvbench-blas",
+  "primbench": "./build/primbench-blas"
+}

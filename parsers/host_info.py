@@ -133,3 +133,18 @@ def autofill_card(card: Card) -> Card:
     elif card.vendor == "amd":
         update["driver_version"] = _amd_driver()
     return Card(**update)
+
+_ACTIVE_CARD: Optional[Card] = None
+
+def set_active_card(card: Card) -> None:
+    """Saves the card as the currently active one globally."""
+    global _ACTIVE_CARD
+    # We can automatically fill the driver version when saving it
+    _ACTIVE_CARD = card
+
+def get_active_card() -> Optional[Card]:
+    """Allows other modules to retrieve the currently active card."""
+    if _ACTIVE_CARD is None:
+        # Optional: Raise an error or handle discovery if it wasn't set
+        raise RuntimeError("No active card has been set yet.")
+    return _ACTIVE_CARD

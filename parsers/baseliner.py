@@ -31,7 +31,7 @@ import json
 from typing import Any
 
 from .context import ParseContext, ParsedExecution
-from .host_info import autofill_card
+from .host_info import autofill_card,set_active_card
 from .id import new_id
 from .schema import Card, Execution, Run, Sample, Vendor
 def parse_baseliner(ctx: ParseContext) -> list[ParsedExecution]:
@@ -55,6 +55,7 @@ def parse_baseliner(ctx: ParseContext) -> list[ParsedExecution]:
 
         for backend_name, workloads in campaign.get("benchmark_runs", {}).items():
             if backend_name not in ("cuda", "hip"):
+                print("bad backend")
                 continue
             backend = backend_name
 
@@ -115,7 +116,7 @@ def parse_baseliner(ctx: ParseContext) -> list[ParsedExecution]:
             vendor=_vendor_from_name(card_name),
             short_id=_short_id_from_name(card_name),
         ))
-
+        set_active_card(card)
         execution = Execution(
             execution_id=execution_id,
             tool="baseliner",

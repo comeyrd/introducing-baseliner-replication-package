@@ -1,7 +1,9 @@
 # Reproducibility Package — Baseliner
 
 Reproducibility package for the paper *"Baseliner: A Plugin-Oriented, Hardware-Agnostic GPU Benchmarking Library"* (Eyraud & Lamothe, Polytechnique Montréal).
+It also contains now the results for the additional_analysis.
 
+If you want to reproduce the experiment on other benchmarks, see : [Reproduce_result.MD](Reproduce_result.MD)
 ## Requirements
 
 - CMake ≥ 3.15
@@ -62,3 +64,18 @@ The results used in the paper are present in [result.txt](result.txt).
 You can re-compute the paper tables using the pre-existing results, or with your own experiment results.
 
 Open and run `paper_results.ipynb` (or `additional_plots.ipynb` for supplementary figures) with Jupyter. The notebooks read from the results present in results/final and reproduce every table in the paper.
+
+
+## Additional Experiments 
+
+Edit the last lines of `additional_experiment.py` to select your target architecture (`cuda` or `hip`), lock the clocks of your GPU, then run:
+```bash
+python additional_experiment.py
+```
+
+The raw results used in the additional_experiment are archived in `additional_results.tar`. Extract them with : 
+```bash
+mkdir -p ./results/nvidia && mkdir -p ./results/amd && tar xf additional_results.tar -C ./results/
+```
+
+Open and run `additional_analysis_(amd/nvidia).ipynb` with Jupyter. The two notebooks reads from the results in the archive and reproduce plots present in the chapter.

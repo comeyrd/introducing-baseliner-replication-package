@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Optional
 
 from .context import ParseContext, ParsedExecution
-from .host_info import autofill_card
+from .host_info import get_active_card
 from .id import new_id
 from .minimal import parse_minimal
 from .schema import Card, Execution, Run, Sample, Wraps
@@ -167,6 +167,7 @@ def _build_rocprof_execution(
             work_size=inner_run.work_size,
             mean_ms=_mean(per_rep_ms),
             median_ms=_median(per_rep_ms),
+            nb_subkernels=period,
             nb_runs=len(per_rep_ms),
             gpu_time_s=sum(per_rep_ms) / 1000.0 if per_rep_ms else None,
             has_per_sample=len(per_rep_ms) > 0,
@@ -182,8 +183,7 @@ def _build_rocprof_execution(
         leftover = len(launches) - cursor
         print(f"[parse_rocprof] {leftover} launch(es) left over after consuming all workloads")
 
-    # Build the Execution wrapper.
-    card = autofill_card(Card(name="unknown", vendor="amd", short_id="unknown"))
+    card = get_active_card()
 
     rocprof_execution = Execution(
         execution_id=rocprof_execution_id,

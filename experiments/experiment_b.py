@@ -17,11 +17,11 @@ import tools.baseliner as baseliner
 import tools.minimal as minimal
 import tools.nsys as nsys
 import tools.rocprofv3 as rocprofv3
-
+from tools.binaries import Binaries
 from tools.bench_mode import BenchmarkMode
 
 
-def run_experiment_B_Spec(host:Host,run_dir:Path,protocol_path:Path, device: int = 1,B="B1"):
+def run_experiment_B_Spec(host:Host,run_dir:Path,protocol_path:Path, device: int = 1,B="B1",bins=Binaries):
     b_dir = run_dir / B
     exec_path = b_dir / "executions.jsonl"
     runs_path = b_dir / "runs.jsonl"
@@ -50,7 +50,7 @@ def run_experiment_B_Spec(host:Host,run_dir:Path,protocol_path:Path, device: int
     b__baseliner_dir.mkdir(parents=True, exist_ok=True)
     result_b__baseliner = baseliner.run(
         b__baseliner_dir / "baseliner.json",protocol_path=baseliner_protocol,
-        device=device
+        device=device,binary=bins.baseliner
     )
     if result_b__baseliner is not None:
         ctx_b__baseliner = ParseContext(result_b__baseliner, host, B, None)
@@ -64,7 +64,7 @@ def run_experiment_B_Spec(host:Host,run_dir:Path,protocol_path:Path, device: int
     b__minimal.mkdir(parents=True, exist_ok=True)
     result_b__minimal = minimal.run(
         b__minimal / "minimal.json",
-        device=device,work_size=work_size
+        device=device,work_size=work_size,binary=bins.minimal
     )
     if result_b__minimal is not None:
         ctx_b__minimal = ParseContext(result_b__minimal, host, B, None)
@@ -77,7 +77,7 @@ def run_experiment_B_Spec(host:Host,run_dir:Path,protocol_path:Path, device: int
     b__minimal_rocprof.mkdir(parents=True, exist_ok=True)
     minimal_cmd = minimal.run(
         b__minimal_rocprof / "minimal.json",
-        device=device,work_size=work_size,run=False
+        device=device,work_size=work_size,run=False,binary=bins.minimal
     )
     b_minimal_rocprof = rocprofv3.run(b__minimal_rocprof/"rocprof.json",minimal_cmd,device=device,tool="minimal")
     print(b_minimal_rocprof)
@@ -95,7 +95,7 @@ def run_experiment_B_Spec(host:Host,run_dir:Path,protocol_path:Path, device: int
     b__minimal_nsys.mkdir(parents=True, exist_ok=True)
     minimal_cmd = minimal.run(
         b__minimal_nsys / "minimal.json",
-        device=device,work_size=work_size,run=False
+        device=device,work_size=work_size,run=False,binary=bins.minimal
     )
     b_minimal_nsys = nsys.run(b__minimal_nsys/"nsys.json",minimal_cmd,device=device,tool="minimal")
     if b_minimal_nsys is not None:
@@ -127,11 +127,11 @@ def run_experiment_B_Spec(host:Host,run_dir:Path,protocol_path:Path, device: int
     }
     
     
-def run_experiment_B(root: Path = Path("./results/B/"),protocol_path= Path("./protocols/B/"),run_dir=None):
+def run_experiment_B(root: Path = Path("./results/B/"),protocol_path= Path("./protocols/B/"),run_dir=None,bins=Binaries):
     host = collect_host()
     if run_dir is None:
         run_dir = root / datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
     outputs = []
-    outputs.append(run_experiment_B_Spec(host,run_dir,protocol_path,B="B1"))
-    outputs.append(run_experiment_B_Spec(host,run_dir,protocol_path,B="B2"))
+    outputs.append(run_experiment_B_Spec(host,run_dir,protocol_path,B="B1",bins=bins))
+    outputs.append(run_experiment_B_Spec(host,run_dir,protocol_path,B="B2",bins=bins))
     return outputs

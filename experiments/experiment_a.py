@@ -10,14 +10,14 @@ from parsers.host_info import collect_host
 from parsers.baseliner import parse_baseliner
 from parsers.nvbench import parse_nvbench
 from parsers.primbench import parse_primbench
-
+from tools.binaries import Binaries
 import tools.baseliner as baseliner
 import tools.nvbench as nvbench
 import tools.primbench as primbench
 from tools.bench_mode import BenchmarkMode
 
 
-def run_experiment_A_Spec(host:Host,run_dir:Path, device: int = 1,bench_mode:BenchmarkMode=BenchmarkMode.BASELINER):
+def run_experiment_A_Spec(host:Host,run_dir:Path, device: int = 1,bench_mode:BenchmarkMode=BenchmarkMode.BASELINER,bins=Binaries):
 
     A = "A1"
     if bench_mode == BenchmarkMode.BASELINER:
@@ -41,7 +41,7 @@ def run_experiment_A_Spec(host:Host,run_dir:Path, device: int = 1,bench_mode:Ben
     result_a__baseliner = baseliner.run(
         a__baseliner_dir / "baseliner.json",
         bench_mode=bench_mode,
-        device=device,
+        device=device,binary=bins.baseliner
     )
     if result_a__baseliner is not None:
         ctx_a__baseliner = ParseContext(result_a__baseliner, host, A, None)
@@ -56,7 +56,7 @@ def run_experiment_A_Spec(host:Host,run_dir:Path, device: int = 1,bench_mode:Ben
     result_a__nvbench = nvbench.run(
         a__nvbench_dir / "nvbench.json",
         bench_mode=bench_mode,
-        device=device,
+        device=device,binary=bins.nvbench
     )
     if result_a__nvbench is not None:
         ctx_a__nvbench = ParseContext(result_a__nvbench, host, A, None)
@@ -71,7 +71,7 @@ def run_experiment_A_Spec(host:Host,run_dir:Path, device: int = 1,bench_mode:Ben
     result_a__primbench = primbench.run(
         a__primbench_dir / "primbench.json",
         bench_mode=bench_mode,
-        device=device,
+        device=device,binary=bins.primbench
     )
     if result_a__primbench is not None:
         ctx_a__primbench = ParseContext(result_a__primbench, host, A, None)
@@ -102,12 +102,12 @@ def run_experiment_A_Spec(host:Host,run_dir:Path, device: int = 1,bench_mode:Ben
     }
     
     
-def run_experiment_A(root: Path = Path("./results/A/"),run_dir=None):
+def run_experiment_A(root: Path = Path("./results/A/"),run_dir=None,bins=Binaries):
     host = collect_host()
     if run_dir is None:
         run_dir = root / datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
     outputs = []
-    outputs.append(run_experiment_A_Spec(host,run_dir,bench_mode=BenchmarkMode.BASELINER))
-    outputs.append(run_experiment_A_Spec(host,run_dir,bench_mode=BenchmarkMode.PRIMBENCH))
-    outputs.append(run_experiment_A_Spec(host,run_dir,bench_mode=BenchmarkMode.NVBENCH))
+    outputs.append(run_experiment_A_Spec(host,run_dir,bench_mode=BenchmarkMode.BASELINER,bins=bins))
+    outputs.append(run_experiment_A_Spec(host,run_dir,bench_mode=BenchmarkMode.PRIMBENCH,bins=bins))
+    outputs.append(run_experiment_A_Spec(host,run_dir,bench_mode=BenchmarkMode.NVBENCH,bins=bins))
     return outputs

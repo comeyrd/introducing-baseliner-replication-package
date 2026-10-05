@@ -66,6 +66,7 @@ class Run(StrictModel):
     median_ms:Optional[float]=None
     noise_pct:Optional[float]=None
     nb_runs:int=None
+    nb_subkernels: Optional[int] = 1
     gpu_time_s:Optional[float]=None
     cpu_time_s:Optional[float]=None
     memory_bandwidth_gbs:Optional[float]=None

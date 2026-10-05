@@ -24,7 +24,7 @@ import re
 from typing import Any
 from datetime import datetime
 from .context import ParseContext, ParsedExecution
-from .host_info import autofill_card
+from .host_info import get_active_card
 from .id import new_id
 from .schema import Card, Execution, Run, Sample
 
@@ -57,12 +57,7 @@ def parse_minimal(ctx: ParseContext) -> list[ParsedExecution]:
         runs.append(run)
         samples.extend(run_samples)
 
-    # No card/host info in this format; fill what we can from context.
-    card = autofill_card(Card(
-        name="unknown",
-        vendor="nvidia",
-        short_id="unknown",
-    ))
+    card = get_active_card()
 
     execution = Execution(
         execution_id=execution_id,
